@@ -1044,6 +1044,12 @@ function updateFieldsState() {
   const nbC = document.querySelector('input[name="cNbCond"]:checked');
   document.getElementById('fieldTH3').classList.toggle('disabled-field', !nbC || nbC.value !== '4');
   document.getElementById('fieldIn').classList.toggle('disabled-field', document.getElementById('cProt').value === '0');
+  // v16 : champ grisé = réellement non saisissable (souris, clavier Tab, tactile)
+  ['fieldSoleil','fieldRhoSol','fieldSP','fieldTH3','fieldIn'].forEach(function(id){
+    var f = document.getElementById(id); if (!f) return;
+    var off = f.classList.contains('disabled-field');
+    f.querySelectorAll('input,select').forEach(function(e){ e.disabled = off; });
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
