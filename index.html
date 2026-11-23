@@ -362,7 +362,7 @@ body{font-family:Segoe UI,Tahoma,sans-serif;background:#f4f6f8;color:#1a1a2e;pad
     </div>
 
     <div class="field" id="fieldSoleil">
-      <label>Rayonnement solaire direct <span class="field-na">(N/A hors E/F/G)</span></label>
+      <label>Rayonnement solaire direct <span class="field-na">(N/A hors E/F/G, apparent, aérien)</span></label>
       <div class="radio-group">
         <label><input type="radio" name="cSoleil" value="0" checked> Non</label>
         <label><input type="radio" name="cSoleil" value="1"> Oui (x0.85)</label>
@@ -447,7 +447,7 @@ body{font-family:Segoe UI,Tahoma,sans-serif;background:#f4f6f8;color:#1a1a2e;pad
 <div class="hist-panel" id="histPanel"></div>
 
 <div class="footer">
-  ARGOS Bureau de Contrôle — Outil de calcul NF C 15-100-1 V2024 — Données tableaux 52.8A à 52.8H.2 — v15
+  ARGOS Bureau de Contrôle — Outil de calcul NF C 15-100-1 V2024 — Données tableaux 52.8A à 52.8H.2 — v16
   <div style="margin-top:6px;font-size:10px;color:#999;line-height:1.4">Outil réservé aux détenteurs de la norme NF C 15-100-1 (AFNOR). Les données sont issues des tableaux normatifs — toute reproduction ou diffusion est interdite. © ARGOS Bureau de Contrôle.</div>
 </div>
 
@@ -1038,7 +1038,7 @@ function updateFieldsState() {
   const isEFG = ['E','F','G'].includes(methode);
   const isD = ['D1','D2'].includes(methode);
   const isDirectApparent = (mdp === 6 && sit === 1);
-  document.getElementById('fieldSoleil').classList.toggle('disabled-field', !isEFG);
+  document.getElementById('fieldSoleil').classList.toggle('disabled-field', !(isEFG || sit === 1 || sit === 11));
   document.getElementById('fieldRhoSol').classList.toggle('disabled-field', !isD);
   document.getElementById('fieldSP').classList.toggle('disabled-field', !isDirectApparent);
   const nbC = document.querySelector('input[name="cNbCond"]:checked');
@@ -1220,11 +1220,11 @@ function calculer() { try {
   const soleil = document.querySelector('input[name="cSoleil"]:checked').value === '1';
   let Csol = 1;
   if (soleil) {
-    if (['E','F','G'].includes(m.methode)) {
+    if (['E','F','G'].includes(m.methode) || sit === 1 || sit === 11) {
       Csol = FACTORS.SOLAIRE;
-      obs.push('Rayonnement solaire direct : facteur ' + FACTORS.SOLAIRE + ' appliqué (méthodes E/F/G).');
+      obs.push('Rayonnement solaire direct : facteur ' + FACTORS.SOLAIRE + ' appliqué (' + (['E','F','G'].includes(m.methode) ? 'méthode ' + m.methode : (sit === 11 ? 'pose aérienne' : 'pose apparente') + ', choix ARGOS') + ').');
     } else {
-      obs.push('Rayonnement solaire : sans effet pour méthode ' + m.methode + ' (applicable E, F, G uniquement).');
+      obs.push('Rayonnement solaire : sans effet pour méthode ' + m.methode + ' (applicable E, F, G, pose apparente ou aérienne).');
     }
   }
   T.Csol = Csol;
@@ -1432,7 +1432,7 @@ function afficherMethode(T, Izc, K, Iz, methodeTxt, obsText) {
     f('Cn (neutre chargé, f3)', T.Cequil, T.nbCond === 4 ? '3 ph + N, ' + mcEsc(mcOpt('cTH3')) + ' : ' + mcFr(T.Cequil) + ' (§523.6.3, Tableau 52.20).' : 'Non applicable (' + T.nbCond + ' conducteurs chargés).', T.Cequil === 1);
     f('CBE3 (risque d\'explosion)', T.Cbe3, T.be3 ? mcEsc(mcOpt('cBE3')) + ' : ' + mcFr(T.Cbe3) + ' (§424.4, Tableau 42.3).' : 'Non applicable.', T.Cbe3 === 1);
     f('Csp (sous plafond)', T.Csp, T.Csp !== 1 ? 'Fixation directe apparente sous plafond : ' + mcFr(T.Csp) + ' (§52.1.4).' : (T.sousPlafond ? 'Sans effet hors fixation directe apparente.' : 'Non applicable.'), T.Csp === 1);
-    f('Csol (rayonnement solaire)', T.Csol, T.Csol !== 1 ? 'Rayonnement solaire direct, méthode ' + m.methode + ' : ' + mcFr(T.Csol) + ' (§523.4.1, renvoi 512.2.11).' : (T.soleil ? 'Sans effet pour la méthode ' + m.methode + ' (E, F, G uniquement).' : 'Non applicable.'), T.Csol === 1);
+    f('Csol (rayonnement solaire)', T.Csol, T.Csol !== 1 ? 'Rayonnement solaire direct, méthode ' + m.methode + ' : ' + mcFr(T.Csol) + ' (§523.4.1, renvoi 512.2.11).' : (T.soleil ? 'Sans effet pour la méthode ' + m.methode + ' (E, F, G, pose apparente ou aérienne uniquement).' : 'Non applicable.'), T.Csol === 1);
     f('Crhosol (résistivité du sol)', T.Crhosol, isD ? 'Tableau 52.11, colonne ' + m.methode + ', ' + mcEsc(T.rhoVal.replace('.', ',')) + ' K.m/W (référence 2,5 K.m/W).' : 'Non applicable (méthode ' + m.methode + ').', T.Crhosol === 1);
     h.push('</tbody></table>');
   }
