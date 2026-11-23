@@ -1270,8 +1270,6 @@ function calculer() { try {
     obs.push('Section des câbles multipolaires normalement limitée à 300 mm².');
   if (cable === 'uni' && sph < 25)
     obs.push('Section des câbles unipolaires normalement >= 25 mm².');
-  if (nat === 'al' && sph < 2.5)
-    obs.push('Section minimale aluminium = 2.5 mm².');
   if (sit === 4 && cable === 'isole') {
     obs.push('Conducteurs isolés enterrés non autorisés.');
     afficherResultat(0, 0, 0, m.mode + ' / ' + m.methode, obs.join('\n'), T);
